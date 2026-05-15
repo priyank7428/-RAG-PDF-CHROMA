@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Beginner Guide: Deploy a RAG PDF Chroma Streamlit App to Streamlit Cloud</title>
+<style>
+  :root{
+    --navy:#1F4E79;--blue:#2d6a9f;--gold:#F4B400;--bg:#F8F9FA;--text:#1A2540;
+    --light:#E8ECFA;--green:#0f766e;--red:#b42318;--code:#1e2235;--muted:#5b6475;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;}
+  nav{position:sticky;top:0;background:var(--navy);padding:.75rem 1.5rem;display:flex;gap:1rem;flex-wrap:wrap;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.12);}
+  nav a{color:#fff;text-decoration:none;font-size:.92rem;font-weight:600;}
+  nav a:hover{color:var(--gold);}
+  .hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;text-align:center;padding:3rem 1rem;}
+  .hero h1{font-size:2.15rem;margin-bottom:.5rem;}
+  .hero p{font-size:1.05rem;opacity:.95;}
+  .container{max-width:1050px;margin:2rem auto;padding:0 1.35rem;}
+  h2{color:var(--navy);border-left:5px solid var(--gold);padding-left:.8rem;margin:2rem 0 1rem;}
+  h3{color:var(--navy);margin:1.3rem 0 .5rem;}
+  p,li{margin-bottom:.55rem;}
+  ul,ol{padding-left:1.4rem;}
+  .step-card{background:#fff;border:1px solid #dde3f0;border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.055);}
+  .step-num{display:inline-block;background:var(--navy);color:#fff;border-radius:50%;width:30px;height:30px;text-align:center;line-height:30px;font-weight:700;margin-right:.55rem;font-size:.92rem;}
+  pre{background:var(--code);color:#e8f0fe;padding:1rem 1.1rem;border-radius:9px;overflow-x:auto;margin:.75rem 0;font-size:.9rem;}
+  code{font-family:Consolas,'Courier New',monospace;}
+  .inline-code{background:var(--light);padding:.12em .4em;border-radius:4px;font-family:Consolas,'Courier New',monospace;font-size:.92em;}
+  .info{background:var(--light);border-left:4px solid var(--navy);border-radius:7px;padding:.9rem 1.1rem;margin:1rem 0;}
+  .warn{background:#fff8e1;border-left:4px solid var(--gold);border-radius:7px;padding:.9rem 1.1rem;margin:1rem 0;}
+  .danger{background:#fff0f0;border-left:4px solid var(--red);border-radius:7px;padding:.9rem 1.1rem;margin:1rem 0;}
+  .ok{background:#ecfdf5;border-left:4px solid var(--green);border-radius:7px;padding:.9rem 1.1rem;margin:1rem 0;}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:9px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);margin:1rem 0;}
+  thead tr{background:var(--navy);color:#fff;}
+  th,td{padding:.75rem 1rem;text-align:left;border-bottom:1px solid #dde3f0;vertical-align:top;}
+  tbody tr:nth-child(even){background:#f3f6ff;}
+  .checklist li{list-style-type:'✓  ';padding-left:.3rem;}
+  .small{font-size:.92rem;color:var(--muted);}
+  footer{text-align:center;padding:2rem;color:#6b7280;font-size:.9rem;}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#overview">Overview</a>
+  <a href="#prep">Prepare Files</a>
+  <a href="#github-account">GitHub Setup</a>
+  <a href="#git-push">Push to GitHub</a>
+  <a href="#streamlit-cloud">Streamlit Cloud</a>
+  <a href="#secrets">Secrets</a>
+  <a href="#test">Test</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+</nav>
+
+<header class="hero">
+  <h1>Deploy a RAG PDF Chroma Streamlit App to Streamlit Cloud</h1>
+  <p>A baby-step guide for learners: Git → GitHub → Streamlit Cloud → Secrets → Testing.</p>
+</header>
+
+<main class="container">
+  <section id="overview">
+    <h2>What You Will Deploy</h2>
+    <p>You will deploy a Streamlit app from a GitHub repository. The app uses a PDF file, ChromaDB, LangChain, and optional OpenAI API access.</p>
+    <div class="ok">
+      <strong>Goal:</strong> By the end, your app should open at a URL like <span class="inline-code">https://your-app-name.streamlit.app</span>.
+    </div>
+  </section>
+
+  <section id="prep">
+    <h2>Part 1 — Prepare Your Streamlit App Folder</h2>
+    <div class="step-card">
+      <h3><span class="step-num">1</span>Open the correct folder</h3>
+      <p>Open a terminal inside your Streamlit app folder. Example:</p>
+      <pre><code>02_streamlit_app</code></pre>
+      <p>This folder should contain these files:</p>
+      <pre><code>app.py
+requirements.txt
+README.md
+.gitignore
+pdf/sample.pdf</code></pre>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">2</span>Check your <code>.gitignore</code></h3>
+      <p>Your <span class="inline-code">.gitignore</span> prevents private or unnecessary files from going to GitHub.</p>
+      <pre><code>.env
+chroma_db/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/</code></pre>
+      <div class="danger">
+        <strong>Never upload API keys.</strong> Do not push <span class="inline-code">.env</span> to GitHub.
+      </div>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">3</span>Add the protobuf compatibility fix</h3>
+      <p>Some Streamlit deployments fail with a protobuf error. Add this line to <span class="inline-code">requirements.txt</span> before deployment:</p>
+      <pre><code>protobuf==3.20.3</code></pre>
+      <p>Example requirements file:</p>
+      <pre><code>streamlit
+langchain
+langchain-community
+langchain-openai
+langchain-huggingface
+langchain-text-splitters
+langchain-chroma
+chromadb
+pypdf
+python-dotenv
+sentence-transformers
+protobuf==3.20.3</code></pre>
+    </div>
+  </section>
+
+  <section id="github-account">
+    <h2>Part 2 — Create GitHub Account and Repository</h2>
+    <div class="step-card">
+      <h3><span class="step-num">4</span>Install Git</h3>
+      <p>Download and install Git:</p>
+      <pre><code>https://git-scm.com/downloads</code></pre>
+      <p>After installation, open PowerShell, Command Prompt, VS Code terminal, or Anaconda Prompt and check:</p>
+      <pre><code>git --version</code></pre>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">5</span>Create or sign in to GitHub</h3>
+      <p>Go to GitHub and create/sign in to your account:</p>
+      <pre><code>https://github.com</code></pre>
+      <p>You may sign in using email, GitHub credentials, or Google if available.</p>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">6</span>Create a new GitHub repository</h3>
+      <ol>
+        <li>Click <strong>New</strong>.</li>
+        <li>Repository name: <span class="inline-code">rag-pdf-chroma</span></li>
+        <li>Visibility: <strong>Public</strong></li>
+        <li>Add README: <strong>OFF</strong></li>
+        <li>Add .gitignore: <strong>No</strong></li>
+        <li>Add license: <strong>No</strong></li>
+        <li>Click <strong>Create repository</strong>.</li>
+      </ol>
+      <div class="warn">
+        <strong>Important:</strong> Keep README OFF because your local folder already has a README. Turning it ON can create Git conflicts for beginners.
+      </div>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">7</span>Find your GitHub email</h3>
+      <p>Git requires a name and email before you can commit. Find your GitHub email here:</p>
+      <pre><code>https://github.com/settings/emails</code></pre>
+      <p>Use either:</p>
+      <ul>
+        <li>Your primary email, for example <span class="inline-code">yourname@example.com</span></li>
+        <li>Your GitHub no-reply email, for example <span class="inline-code">12345678+yourusername@users.noreply.github.com</span></li>
+      </ul>
+      <div class="info">
+        <strong>Privacy tip:</strong> Use the GitHub no-reply email if you do not want your personal email visible in commit history.
+      </div>
+    </div>
+  </section>
+
+  <section id="git-push">
+    <h2>Part 3 — Push the App to GitHub</h2>
+    <div class="step-card">
+      <h3><span class="step-num">8</span>Open terminal inside the app folder</h3>
+      <p>Use VS Code terminal, PowerShell, Command Prompt, or Anaconda Prompt. Git commands do not require conda activation.</p>
+      <pre><code>cd path\to\02_streamlit_app</code></pre>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">9</span>Configure Git identity</h3>
+      <p>Replace the placeholders with your own details:</p>
+      <pre><code>git config --global user.name "Your Name"
+git config --global user.email "your_github_email@example.com"</code></pre>
+      <p>Example with generic values:</p>
+      <pre><code>git config --global user.name "Your Git Name"
+git config --global user.email "yourname@example.com"</code></pre>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">10</span>Initialize, add, and commit</h3>
+      <pre><code>git init
+git add .
+git commit -m "Deploy RAG PDF Chroma Streamlit app"</code></pre>
+      <p>If commit succeeds, you will see a message showing files created and insertions.</p>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">11</span>Rename branch to main</h3>
+      <pre><code>git branch -M main</code></pre>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">12</span>Connect local folder to GitHub repository</h3>
+      <p>Use your own GitHub username/repository URL:</p>
+      <pre><code>git remote add origin https://github.com/YOUR_USERNAME/rag-pdf-chroma.git</code></pre>
+      <p>Example:</p>
+      <pre><code>git remote add origin https://github.com/yourgitname/rag-pdf-chroma.git</code></pre>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">13</span>Push to GitHub</h3>
+      <pre><code>git push -u origin main</code></pre>
+      <p>If authentication opens in the browser, complete the login and return to the terminal.</p>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">14</span>If Git asks for username/password</h3>
+      <ul>
+        <li>Username: your GitHub username</li>
+        <li>Password: do not use your GitHub password</li>
+        <li>Use a GitHub Personal Access Token (PAT)</li>
+      </ul>
+      <p>Create a token here if needed:</p>
+      <pre><code>https://github.com/settings/tokens</code></pre>
+      <p>Choose a classic token or fine-grained token with repository access. Copy it once and paste it as the password in the terminal.</p>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">15</span>Verify GitHub upload</h3>
+      <p>Open your GitHub repository page. You should see:</p>
+      <pre><code>app.py
+requirements.txt
+README.md
+.gitignore
+pdf/sample.pdf</code></pre>
+    </div>
+  </section>
+
+  <section id="streamlit-cloud">
+    <h2>Part 4 — Deploy on Streamlit Cloud</h2>
+    <div class="step-card">
+      <h3><span class="step-num">16</span>Open Streamlit Community Cloud</h3>
+      <pre><code>https://share.streamlit.io</code></pre>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">17</span>Sign in with GitHub</h3>
+      <p>Click <strong>Continue with GitHub</strong>. This lets Streamlit read your GitHub repositories and deploy your app.</p>
+      <p>When GitHub asks to authorize Streamlit, click <strong>Authorize Streamlit</strong>.</p>
+      <div class="warn">
+        <strong>If the button is greyed out:</strong> refresh the page, click once on a blank part of the page, open the URL in a new tab, try Chrome/Edge, disable ad blockers, or log out and log in again.
+      </div>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">18</span>Complete the Streamlit account setup form</h3>
+      <p>If Streamlit shows a setup form, fill it like this:</p>
+      <ul>
+        <li>First name: your first name</li>
+        <li>Last name: your last name</li>
+        <li>Primary email: usually auto-filled</li>
+        <li>Functional area: select the closest option such as Student, Engineering, Data Science, Education, or Other</li>
+        <li>Stage of app development: choose Learning/Exploring or Building apps</li>
+        <li>Country/region: select your country</li>
+      </ul>
+      <p>This onboarding form is not a technical setting. It does not affect your app.</p>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">19</span>Create app</h3>
+      <p>In Streamlit Cloud, click <strong>Create app</strong>.</p>
+      <p>Choose <strong>Deploy a public app from GitHub</strong>.</p>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">20</span>Fill deployment form</h3>
+      <p>Use your own GitHub username and repo:</p>
+      <pre><code>Repository: YOUR_USERNAME/rag-pdf-chroma
+Branch: main
+Main file path: app.py
+App URL: rag-pdf-chroma   (optional)</code></pre>
+      <div class="danger">
+        <strong>Common mistake:</strong> Streamlit may show default placeholders like <span class="inline-code">repo</span>, <span class="inline-code">master</span>, and <span class="inline-code">streamlit_app.py</span>. Change them to your actual repo, <span class="inline-code">main</span>, and <span class="inline-code">app.py</span>.
+      </div>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">21</span>Choose Python version</h3>
+      <p>In app settings or deployment settings, choose a stable Python version:</p>
+      <pre><code>Python version: 3.10</code></pre>
+      <div class="warn">
+        <strong>Why:</strong> Very new Python versions may cause compatibility issues with AI libraries. Python 3.10 is safer for this app.
+      </div>
+    </div>
+  </section>
+
+  <section id="secrets">
+    <h2>Part 5 — Add OpenAI API Key Safely</h2>
+    <div class="step-card">
+      <h3><span class="step-num">22</span>Open app settings</h3>
+      <p>From the Streamlit Cloud dashboard:</p>
+      <ol>
+        <li>Go to <strong>My apps</strong>.</li>
+        <li>Find your app row.</li>
+        <li>Click the three dots <strong>⋮</strong>.</li>
+        <li>Click <strong>Settings</strong>.</li>
+        <li>Click <strong>Secrets</strong>.</li>
+      </ol>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">23</span>Add secret in TOML format</h3>
+      <p>Delete sample secret text and paste only this:</p>
+      <pre><code>OPENAI_API_KEY = "your_actual_openai_key"</code></pre>
+      <p>Then click <strong>Save</strong>.</p>
+      <div class="danger">
+        <strong>Never put API keys in GitHub.</strong> Use Streamlit Secrets only.
+      </div>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">24</span>Reboot the app</h3>
+      <p>After changing secrets or Python version, reboot/redeploy the app so the settings apply.</p>
+    </div>
+  </section>
+
+  <section id="test">
+    <h2>Part 6 — Test the Deployed App</h2>
+    <div class="step-card">
+      <h3><span class="step-num">25</span>Open your app URL</h3>
+      <p>Your app URL will look like:</p>
+      <pre><code>https://your-app-name.streamlit.app</code></pre>
+      <p>If you selected <span class="inline-code">rag-pdf-chroma</span> as the app URL, test:</p>
+      <pre><code>https://rag-pdf-chroma.streamlit.app</code></pre>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="step-num">26</span>Run a basic test</h3>
+      <ol>
+        <li>Confirm the app opens without a red error.</li>
+        <li>Confirm the PDF is processed.</li>
+        <li>Ask: <span class="inline-code">What is RAG?</span></li>
+        <li>Confirm the app returns an answer.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="troubleshooting">
+    <h2>Troubleshooting Guide</h2>
+    <table>
+      <thead><tr><th>Issue</th><th>Meaning</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>Author identity unknown</code></td>
+          <td>Git does not know your name/email.</td>
+          <td><pre><code>git config --global user.name "Your Name"
+git config --global user.email "your_github_email@example.com"</code></pre></td>
+        </tr>
+        <tr>
+          <td><code>src refspec main does not match any</code></td>
+          <td>You tried to push before making a successful commit.</td>
+          <td><pre><code>git add .
+git commit -m "Deploy RAG PDF Chroma Streamlit app"
+git push -u origin main</code></pre></td>
+        </tr>
+        <tr>
+          <td><code>remote origin already exists</code></td>
+          <td>A remote URL is already configured.</td>
+          <td><pre><code>git remote remove origin
+git remote add origin https://github.com/YOUR_USERNAME/rag-pdf-chroma.git</code></pre></td>
+        </tr>
+        <tr>
+          <td><code>LF will be replaced by CRLF</code></td>
+          <td>Normal Windows line-ending warning.</td>
+          <td>Usually safe to ignore.</td>
+        </tr>
+        <tr>
+          <td><code>Descriptors cannot be created directly</code></td>
+          <td>protobuf version conflict.</td>
+          <td>Add <code>protobuf==3.20.3</code> to <code>requirements.txt</code>, then commit and push.</td>
+        </tr>
+        <tr>
+          <td>Streamlit shows <code>master</code> branch</td>
+          <td>Default placeholder is wrong.</td>
+          <td>Change branch to <code>main</code>.</td>
+        </tr>
+        <tr>
+          <td>Streamlit shows <code>streamlit_app.py</code></td>
+          <td>Default placeholder is wrong.</td>
+          <td>Change main file path to <code>app.py</code>.</td>
+        </tr>
+        <tr>
+          <td>Opened <code>github.dev</code> accidentally</td>
+          <td>This is GitHub's browser VS Code editor, not Streamlit Cloud.</td>
+          <td>Close that tab and go to <code>https://share.streamlit.io</code>.</td>
+        </tr>
+        <tr>
+          <td>Authorize Streamlit button greyed out</td>
+          <td>Browser/session/OAuth issue.</td>
+          <td>Refresh, try a new tab, use Chrome/Edge, disable blockers, or log out/in again.</td>
+        </tr>
+        <tr>
+          <td>OpenAI key not found</td>
+          <td>Secret was not saved or app was not rebooted.</td>
+          <td>Add <code>OPENAI_API_KEY = "your_actual_key"</code> in Secrets, save, then reboot.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Updating the app later</h3>
+    <p>After editing any local file, push the changes again:</p>
+    <pre><code>git add .
+git commit -m "Update Streamlit app"
+git push</code></pre>
+    <p>Streamlit Cloud will automatically rebuild from the latest GitHub commit.</p>
+  </section>
+</main>
+
+<footer>
+  Beginner deployment guide for RAG PDF Chroma Streamlit apps. Use generic placeholders such as YOUR_USERNAME and your_github_email@example.com.
+</footer>
+</body>
+</html>

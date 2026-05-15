@@ -1,0 +1,40 @@
+# ============================================================
+# ChromaDB RAG App - Requirements
+# Python 3.9+ compatible
+# Run: pip install -r requirements.txt
+# ============================================================
+
+# Streamlit web framework
+streamlit>=1.35.0
+
+protobuf==3.20.3
+
+# LangChain core framework
+langchain>=0.3.0
+
+# LangChain community integrations (Chroma, PDF loader, HuggingFace)
+langchain-community>=0.3.0
+
+# LangChain OpenAI integration (optional - for GPT answer generation)
+langchain-openai>=0.2.0
+
+# LangChain HuggingFace integration (for local embeddings)
+langchain-huggingface>=0.1.0
+
+# LangChain text splitters
+langchain-text-splitters>=0.3.0
+
+# ChromaDB vector database
+chromadb>=0.5.3
+
+# PDF text extraction
+pypdf>=4.3.0
+
+# Environment variable management
+python-dotenv>=1.0.0
+
+# Sentence Transformers for local embeddings (no API key needed)
+sentence-transformers>=2.7.0
+
+# Torch (required by sentence-transformers, CPU version)
+# torch>=2.0.0  # Uncomment if not already installed
